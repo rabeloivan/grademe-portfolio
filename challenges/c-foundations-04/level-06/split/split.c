@@ -1,85 +1,98 @@
 #include <stdlib.h>
+#include <stddef.h>
 
-int	ft_is_separator(char c, char *charset)
+static int	is_delimiter(char c, char *charset)
 {
-	int	i;
-
-	i = 0;
-	while (charset[i])
+	while (*charset)
 	{
-		if (c == charset[i])
+		if (c == *charset)
 			return (1);
-		i++;
+		charset++;
 	}
 	return (0);
 }
 
-int	ft_count_words(char *str, char *charset)
+static size_t	count_tokens(char *str, char *charset)
 {
-	int	i;
-	int	word_count;
-	int	is_word;
+	size_t	count;
 
-	i = 0;
-	word_count = 0;
-	is_word = 1;
-	while (str[i])
+	count = 0;
+	while (*str)
 	{
-		if (!ft_is_separator(str[i], charset))
+		while (*str && is_delimiter(*str, charset))
+			str++;
+		if (*str)
 		{
-			if (is_word)
-				word_count++;
-			is_word = 0;
+			count++;
+			while (*str && !is_delimiter(*str, charset))
+				str++;
 		}
-		else
-			is_word = 1;
-		i++;
 	}
-	return (word_count);
+	return (count);
 }
 
-void	ft_strlcpy(char *dest, char *src, unsigned int dest_len)
+static size_t	get_token_length(char *str, char *charset)
 {
-	unsigned int	i;
+	size_t	length;
 
-	if (dest_len > 0)
+	length = 0;
+	while (str[length] && !is_delimiter(str[length], charset))
+		length++;
+	return (length);
+}
+
+static char	*copy_token(char *str, size_t length)
+{
+	char	*token;
+	size_t	i;
+
+	token = malloc(length + 1);
+	if (!token)
+		return (NULL);
+	i = 0;
+	while (i < length)
 	{
-		i = 0;
-		while (i < (dest_len - 1) && src[i])
-		{
-			dest[i] = src[i];
-			i++;
-		}
-		dest[i] = '\0';
+		token[i] = str[i];
+		i++;
 	}
+	token[i] = '\0';
+	return (token);
+}
+
+static int	fill_tokens(char **tokens, char *str, char *charset)
+{
+	size_t	i;
+	size_t	length;
+
+	i = 0;
+	while (*str)
+	{
+		while (*str && is_delimiter(*str, charset))
+			str++;
+		if (*str)
+		{
+			length = get_token_length(str, charset);
+			tokens[i] = copy_token(str, length);
+			if (!tokens[i])
+				return (0);
+			i++;
+			str += length;
+		}
+	}
+	tokens[i] = NULL;
+	return (1);
 }
 
 char	**split(char *str, char *charset)
 {
-	char	**result;
-	int		word_count;
-	int		word_len;
-	int		i;
+	size_t	count;
+	char	**tokens;
 
-	word_count = ft_count_words(str, charset);
-	result = malloc((word_count + 1) * sizeof(char *));
-	if (!result)
+	count = count_tokens(str, charset);
+	tokens = malloc(sizeof(char *) * (count + 1));
+	if (!tokens)
 		return (NULL);
-	result[word_count] = NULL;
-	i = 0;
-	while (i < word_count)
-	{
-		while (ft_is_separator(*str, charset) && *str)
-			str++;
-		word_len = 0;
-		while (!ft_is_separator(str[word_len], charset) && str[word_len])
-			word_len++;
-		result[i] = malloc(word_len + 1);
-		if (!result[i])
-			return (NULL);
-		ft_strlcpy(result[i], str, word_len + 1);
-		str += word_len;
-		i++;
-	}
-	return (result);
+	if (!fill_tokens(tokens, str, charset))
+		return (NULL);
+	return (tokens);
 }

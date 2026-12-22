@@ -1,79 +1,54 @@
 #include <unistd.h>
 
-int	ft_atoi(char *str)
+static int	parse_int(const char *str)
 {
-	int	i;
-	int	sign;
-	int	result;
+	int	number;
 
-	i = 0;
-	while (str[i] == ' ' || (str[i] >= '\t' && str[i] <= '\r'))
-		i++;
-	sign = 1;
-	if (str[i] == '-' || str[i] == '+')
+	number = 0;
+	while (*str >= '0' && *str <= '9')
 	{
-		if (str[i] == '-')
-			sign *= -1;
-		i++;
+		number = number * 10 + (*str - '0');
+		str++;
 	}
-	result = 0;
-	while (str[i] >= '0' && str[i] <= '9')
-	{
-		result = (result * 10) + (str[i] - '0');
-		i++;
-	}
-	return (result * sign);
+	return (number);
 }
 
-void	ft_putnbr(int num)
+static void	print_number(long long number)
 {
-	char	n;
+	char	digit;
 
-	if (num == -2147483648)
-		write(1, "-2147483648", 11);
-	if (num < 0)
-	{
-		write(1, "-", 1);
-		num *= -1;
-	}
-	if (num > 9)
-	{
-		ft_putnbr(num / 10);
-		n = (num % 10) + '0';
-		write(1, &n, 1);
-	}
-	else
-	{
-		n = num + '0';
-		write(1, &n, 1);
-	}
+	if (number >= 10)
+		print_number(number / 10);
+	digit = number % 10 + '0';
+	write(1, &digit, 1);
+}
+
+static void	print_line(int i, int number)
+{
+	print_number(i);
+	write(1, " x ", 3);
+	print_number(number);
+	write(1, " = ", 3);
+	print_number((long long)i * number);
+	write(1, "\n", 1);
 }
 
 int	main(int argc, char **argv)
 {
+	int	number;
 	int	i;
-	int	num;
 
 	if (argc != 2)
-		write(1, "wrong number of arguments", 25);
-	if (argc == 2)
 	{
-		i = 1;
-		num = ft_atoi(argv[1]);
-		if (num < 0)
-			return (0);
-		while (i <= 9)
-		{
-			ft_putnbr(i);
-			write(1, " x ", 3);
-			ft_putnbr(num);
-			write(1, " = ", 3);
-			ft_putnbr(i * num);
-			if (i != 9)
-				write(1, "\n", 1);
-			i++;
-		}
+		write(1, "wrong number of arguments\n", 26);
+		return (0);
 	}
-	write(1, "\n", 1);
+	number = parse_int(argv[1]);
+	i = 1;
+	while (i <= 9)
+	{
+		print_line(i, number);
+		i++;
+	}
 	return (0);
 }
