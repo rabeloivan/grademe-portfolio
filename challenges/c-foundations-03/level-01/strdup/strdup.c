@@ -1,39 +1,23 @@
 #include <stdlib.h>
+#include <stddef.h>
 
-int	ft_strlen(const char *str)
+char *gm_strdup(const char *src)
 {
-	int	i;
-
-	i = 0;
-	while (str[i])
-		i++;
-	return (i);
-}
-
-unsigned int	strlcpy(char *dest, const char *src, unsigned int size)
-{
-	unsigned int	i;
-
-	if (size > 0)
-	{
-		i = 0;
-		while (i < (size - 1) && src[i])
-		{
-			dest[i] = src[i];
-			i++;
-		}
-		dest[i] = '\0';
-	}
-	return (ft_strlen(src));
-}
-
-char	*strdup(const char *src)
-{
+	size_t	len;
 	char	*dup;
 
-	dup = malloc(ft_strlen(src) + 1);
+	len = 0;
+	while (src[len])
+		len++;
+	dup = malloc(len * sizeof(char));
 	if (!dup)
 		return (NULL);
-	strlcpy(dup, src, ft_strlen(src) + 1);
+	len = 0;
+	while (src[len])
+	{
+		dup[len] = src[len];
+		len++;
+	}
+	dup[len] = '\0';
 	return (dup);
 }
