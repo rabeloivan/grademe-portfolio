@@ -1,9 +1,7 @@
 #include <unistd.h>
 
-int	main(int argc, char **argv)
+int	main(void)
 {
-	(void)argc;
-	(void)argv;
-	write(STDOUT_FILENO, "Hello World!\n", 13);
+    write(STDOUT_FILENO, "Hello World!\n", 13);    
 	return (0);
 }
